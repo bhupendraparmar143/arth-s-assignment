@@ -14,6 +14,7 @@ from app.core.logging import configure_logging
 from app.core.responses import success_response
 from app.database.connection import check_database_connection
 from app.modules.auth.auth_routes import router as auth_router
+from app.modules.dashboard.dashboard_routes import router as dashboard_router
 from app.modules.members.member_routes import router as member_router
 from app.modules.projects.project_routes import router as project_router
 from app.modules.tasks.task_routes import router as task_router
@@ -59,6 +60,7 @@ def create_application() -> FastAPI:
     application.include_router(project_router)
     application.include_router(member_router)
     application.include_router(task_router)
+    application.include_router(dashboard_router)
 
     @application.get("/api/health", tags=["System"])
     def health_check() -> JSONResponse:

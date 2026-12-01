@@ -24,7 +24,7 @@ Status legend:
 | **Phase 6** | Project Membership Module | **Verified** |
 | **Phase 7** | Task Management Module | **Verified** |
 | **Phase 8** | Search, Filters and Pagination | **Verified** |
-| **Phase 9** | Dashboard and Statistics | **Planned** |
+| **Phase 9** | Dashboard and Statistics | **Verified** |
 | **Phase 10** | Frontend Foundation and Authentication | **Planned** |
 | **Phase 11** | Project and Membership Frontend | **Planned** |
 | **Phase 12** | Task Management Frontend | **Planned** |
@@ -774,11 +774,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: Task discovery query & endpoint in `modules/tasks/`, passing discovery/filter/pagination tests in `test_tasks.py`.
 - **Acceptance Criteria**: Combined filters return accurate records and totals, invalid query params return `422`, and inaccessible projects' tasks never appear.
 
-### Phase 9 — Dashboard and Statistics (`Planned`)
-- **Scope**: Implement `GET /api/dashboard/stats` returning scoped counts (`total_projects`, `active_projects`, `total_tasks`, `todo_tasks`, `in_progress_tasks`, `completed_tasks`, `pending_tasks`, `assigned_to_me_tasks`) and recent items, plus tests.
+### Phase 9 — Dashboard and Statistics (`Verified`)
+- **Scope**: Implement `GET /api/dashboard/stats` returning scoped counts (`total_projects`, `active_projects`, `total_tasks`, `todo_tasks`, `in_progress_tasks`, `completed_tasks`, `pending_tasks`, `assigned_to_me_tasks`, `priority_breakdown`) and recent projects/tasks.
 - **Dependencies**: Phase 8.
-- **Deliverables**: `modules/dashboard/`, passing `test_dashboard.py`.
-- **Acceptance Criteria**: All counts accurately reflect only projects the authenticated user belongs to.
+- **Deliverables**: `modules/dashboard/`, passing `test_dashboard.py` (3/3).
+- **Acceptance Criteria**: All counts accurately reflect only projects the authenticated user belongs to; active projects and pending tasks follow documented definitions.
 
 ### Phase 10 — Frontend Foundation and Authentication (`Planned`)
 - **Scope**: Build app layout (Topbar, Sidebar), Axios + JWT interceptors, `AuthContext`, `ProtectedRoute`, Login, Registration, Profile, and Logout flows.
