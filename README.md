@@ -26,7 +26,7 @@ Status legend:
 | **Phase 8** | Search, Filters and Pagination | **Verified** |
 | **Phase 9** | Dashboard and Statistics | **Verified** |
 | **Phase 10** | Frontend Foundation and Authentication | **Verified** |
-| **Phase 11** | Project and Membership Frontend | **Planned** |
+| **Phase 11** | Project and Membership Frontend | **Verified** |
 | **Phase 12** | Task Management Frontend | **Planned** |
 | **Phase 13** | Testing and Integration | **Planned** |
 | **Phase 14** | Docker and Deployment Readiness | **Planned** |
@@ -786,11 +786,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: Authenticated React shell connected to `/api/auth/*` and `/api/users/*`, verified via Vite production build.
 - **Acceptance Criteria**: Users can register, log in, stay authenticated across reloads, get redirected on expired/revoked tokens, update profile, and log out.
 
-### Phase 11 — Project and Membership Frontend (`Planned`)
-- **Scope**: Build Dashboard page (connected to `/api/dashboard/stats`), Projects listing & creation, Project Details page, Edit/Delete project actions, and Member Management UI.
+### Phase 11 — Project and Membership Frontend (`Verified`)
+- **Scope**: Build Dashboard page (`GET /api/dashboard/stats`), Projects listing & creation modal, Project Details page with edit/delete confirmations, and Project Member Management UI (search/add by email, remove member with task-unassignment confirmation).
 - **Dependencies**: Phase 10.
-- **Deliverables**: `features/dashboard/`, `features/projects/`, `features/members/` pages and components.
-- **Acceptance Criteria**: Full project & member CRUD works against backend APIs with loading, empty, error, and confirmation states.
+- **Deliverables**: `features/dashboard/`, `features/projects/`, `features/members/` pages and components, verified via Vite production build.
+- **Acceptance Criteria**: Full project & member CRUD wired to backend APIs with loading, empty, error, confirmation states, and owner-aware UX controls.
 
 ### Phase 12 — Task Management Frontend (`Planned`)
 - **Scope**: Build Kanban-style + filterable Task Board, Task Creation modal/form (project member assignee dropdown), Task Details & Edit view, Status update dropdown with Policy 7 error feedback, Search, Filters, and Pagination controls.
