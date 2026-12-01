@@ -13,6 +13,8 @@ from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.responses import success_response
 from app.database.connection import check_database_connection
+from app.modules.auth.auth_routes import router as auth_router
+from app.modules.users.user_routes import router as user_router
 
 configure_logging()
 logger = logging.getLogger("arth.main")
@@ -48,6 +50,9 @@ def create_application() -> FastAPI:
     )
 
     register_exception_handlers(application)
+
+    application.include_router(auth_router)
+    application.include_router(user_router)
 
     @application.get("/api/health", tags=["System"])
     def health_check() -> JSONResponse:

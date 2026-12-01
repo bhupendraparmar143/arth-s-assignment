@@ -18,7 +18,7 @@ Status legend:
 | **Phase 0** | Requirement Analysis and Project Blueprint | **Verified** |
 | **Phase 1** | Project Initialization and Foundation | **Verified** |
 | **Phase 2** | Database Models and Migrations | **Verified** |
-| **Phase 3** | Authentication and User Module | **Planned** |
+| **Phase 3** | Authentication and User Module | **Verified** |
 | **Phase 4** | Centralized PBAC Engine | **Planned** |
 | **Phase 5** | Project Management Module | **Planned** |
 | **Phase 6** | Project Membership Module | **Planned** |
@@ -738,11 +738,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: ORM models, `alembic/` configuration, initial migration (`48479d30cde4_initial_schema.py`), and schema tests (`test_models.py`).
 - **Acceptance Criteria**: `alembic upgrade head` / `downgrade base` / `upgrade head` round-trip succeeds and `test_models.py` passes (4/4) verifying tables, constraints, enums, and cascading deletes.
 
-### Phase 3 — Authentication and User Module (`Planned`)
-- **Scope**: Implement registration, password hashing, login, JWT creation/validation, `jti` revocation on logout, `get_current_user` dependency, `/api/auth/*` and `/api/users/*`, and auth tests.
+### Phase 3 — Authentication and User Module (`Verified`)
+- **Scope**: Implement registration, bcrypt password hashing, login, JWT creation/validation (`sub`, `jti`, `iat`, `exp`), `jti` revocation on logout, `get_current_user` dependency, `/api/auth/*` and `/api/users/*`, and auth/user tests.
 - **Dependencies**: Phase 2.
-- **Deliverables**: Auth & user modules, protected endpoint dependency, passing `test_auth.py` & `test_users.py`.
-- **Acceptance Criteria**: Registration, login, logout revocation, profile retrieval, and invalid/expired token rejection all pass automated tests.
+- **Deliverables**: Auth & user modules (`modules/auth/`, `modules/users/`, `core/security.py`, `core/dependencies.py`), protected endpoints, passing `test_auth.py` (6/6) & `test_users.py` (2/2).
+- **Acceptance Criteria**: Registration, login, logout revocation, profile retrieval/update, user search, and missing/invalid/expired/revoked token rejection all pass automated tests.
 
 ### Phase 4 — Centralized PBAC Engine (`Planned`)
 - **Scope**: Implement `authorization/policy_engine.py` (`authorize(user, action, resource, context)`), `project_policies.py`, `task_policies.py`, `authorization_errors.py`, and dedicated unit tests for all 7 mandatory policies.
