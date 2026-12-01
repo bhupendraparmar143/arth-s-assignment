@@ -1,5 +1,6 @@
 """Service layer for task CRUD, assignment validation, and PBAC enforcement."""
 
+import math
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
@@ -14,9 +15,12 @@ from app.modules.projects.project_repository import ProjectRepository
 from app.modules.tasks.task_model import Task, TaskPriority, TaskStatus
 from app.modules.tasks.task_repository import TaskRepository
 from app.modules.tasks.task_schemas import (
+    PaginatedTasksResponse,
+    SortOrder,
     TaskCreateRequest,
     TaskPatchRequest,
     TaskResponse,
+    TaskSortField,
     TaskUpdateRequest,
 )
 from app.modules.users.user_model import User
@@ -159,6 +163,43 @@ class TaskService:
 
         tasks = TaskRepository.list_by_project(db, project.id)
         return [_to_task_response(task, current_user) for task in tasks]
+
+    @staticmethod
+    def search_tasks(
+        db: Session,
+        current_user: User,
+        *,
+        search: Optional[str] = None,
+        status: Optional[TaskStatus] = None,
+        priority: Optional[TaskPriority] = None,
+        project_id: Optional[uuid.UUID] = None,
+        assigned_to_me: bool = False,
+        sort_by: TaskSortField = TaskSortField.CREATED_AT,
+        sort_order: SortOrder = SortOrder.DESC,
+        page: int = 1,
+        limit: int = 10,
+    ) -> PaginatedTasksResponse:
+        tasks, total = TaskRepository.search_accessible_tasks(
+            db,
+            current_user.id,
+            search=search,
+            status=status,
+            priority=priority,
+            project_id=project_id,
+            assigned_to_me=assigned_to_me,
+            sort_by=sort_by,
+            sort_order=sort_order,
+            page=page,
+            limit=limit,
+        )
+        total_pages = math.ceil(total / limit) if total > 0 else 0
+        return PaginatedTasksResponse(
+            items=[_to_task_response(task, current_user) for task in tasks],
+            page=page,
+            limit=limit,
+            total=total,
+            total_pages=total_pages,
+        )
 
     @staticmethod
     def get_task(

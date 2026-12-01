@@ -1,5 +1,6 @@
 """Pydantic schemas for task creation, updates, and API responses."""
 
+import enum
 import uuid
 from datetime import datetime, timezone
 from typing import Optional
@@ -130,3 +131,29 @@ class TaskResponse(BaseModel):
     can_delete: bool
     created_at: datetime
     updated_at: datetime
+
+
+class TaskSortField(str, enum.Enum):
+    """Supported sort columns for task discovery."""
+
+    CREATED_AT = "created_at"
+    UPDATED_AT = "updated_at"
+    DUE_DATE = "due_date"
+    PRIORITY = "priority"
+
+
+class SortOrder(str, enum.Enum):
+    """Supported sort directions."""
+
+    ASC = "asc"
+    DESC = "desc"
+
+
+class PaginatedTasksResponse(BaseModel):
+    """Paginated task collection and metadata."""
+
+    items: list[TaskResponse]
+    page: int
+    limit: int
+    total: int
+    total_pages: int

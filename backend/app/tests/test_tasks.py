@@ -245,3 +245,118 @@ def test_task_delete_policy_6_requires_todo_and_project_owner(client: TestClient
     # Project owner CAN delete Todo task
     assert client.delete(f"/api/tasks/{todo_task['id']}", headers=owner_headers).status_code == 204
     assert client.get(f"/api/tasks/{todo_task['id']}", headers=owner_headers).status_code == 404
+
+
+def test_task_search_filters_sorting_pagination_and_visibility_isolation(
+    client: TestClient,
+) -> None:
+    ctx = _setup_project_with_members(client)
+    pid_shared = ctx["project_id"]
+    _owner_id, owner_headers = ctx["owner"]
+    bob_id, bob_headers = ctx["bob"]
+    _outsider_id, outsider_headers = ctx["outsider"]
+
+    # Create a second private project owned by Outsider (Dan) with matching keywords
+    pid_private = client.post(
+        "/api/projects",
+        json={"name": "Secret Project", "description": "Hidden"},
+        headers=outsider_headers,
+    ).json()["data"]["id"]
+    client.post(
+        f"/api/projects/{pid_private}/tasks",
+        json={
+            "title": "Authentication secret leak check",
+            "description": "Should never be visible to Bob",
+            "priority": "High",
+        },
+        headers=outsider_headers,
+    )
+
+    # Create 4 tasks in shared project
+    t1 = client.post(
+        f"/api/projects/{pid_shared}/tasks",
+        json={
+            "title": "Implement JWT authentication",
+            "description": "Token validation",
+            "assignee_id": bob_id,
+            "priority": "High",
+            "due_date": "2026-12-10T00:00:00Z",
+        },
+        headers=owner_headers,
+    ).json()["data"]
+    t2 = client.post(
+        f"/api/projects/{pid_shared}/tasks",
+        json={
+            "title": "Write PBAC docs",
+            "description": "Document authentication and authorization",
+            "assignee_id": bob_id,
+            "priority": "Low",
+            "due_date": "2026-12-20T00:00:00Z",
+        },
+        headers=bob_headers,
+    ).json()["data"]
+    t3 = client.post(
+        f"/api/projects/{pid_shared}/tasks",
+        json={
+            "title": "Design UI board",
+            "description": "Kanban columns",
+            "priority": "Medium",
+        },
+        headers=owner_headers,
+    ).json()["data"]
+    t4 = client.post(
+        f"/api/projects/{pid_shared}/tasks",
+        json={
+            "title": "Fix authentication bug",
+            "description": "Handle expired JWT",
+            "assignee_id": bob_id,
+            "priority": "High",
+        },
+        headers=bob_headers,
+    ).json()["data"]
+    client.patch(f"/api/tasks/{t4['id']}", json={"status": "In Progress"}, headers=bob_headers)
+    client.patch(f"/api/tasks/{t2['id']}", json={"status": "Completed"}, headers=bob_headers)
+
+    # Unauthenticated request returns 401
+    assert client.get("/api/tasks").status_code == 401
+
+    # Search by keyword matches title and description, strictly excluding Outsider's project
+    search_resp = client.get("/api/tasks?search=authentication", headers=bob_headers)
+    assert search_resp.status_code == 200
+    search_data = search_resp.json()["data"]
+    assert search_data["total"] == 3
+    returned_ids = {item["id"] for item in search_data["items"]}
+    assert returned_ids == {t1["id"], t2["id"], t4["id"]}
+
+    # Combined filters: search + status + priority + project_id
+    combo = client.get(
+        f"/api/tasks?search=authentication&status=Todo&priority=High&project_id={pid_shared}",
+        headers=bob_headers,
+    ).json()["data"]
+    assert combo["total"] == 1
+    assert combo["items"][0]["id"] == t1["id"]
+
+    # Assigned to me filter
+    mine = client.get("/api/tasks?assigned_to_me=true", headers=bob_headers).json()["data"]
+    assert mine["total"] == 3
+    assert t3["id"] not in {item["id"] for item in mine["items"]}
+
+    # Pagination metadata across pages
+    page1 = client.get("/api/tasks?page=1&limit=2&sort_by=priority&sort_order=desc", headers=bob_headers).json()["data"]
+    assert page1["total"] == 4
+    assert page1["total_pages"] == 2
+    assert page1["page"] == 1
+    assert page1["limit"] == 2
+    assert len(page1["items"]) == 2
+    assert all(item["priority"] == "High" for item in page1["items"])
+
+    page2 = client.get("/api/tasks?page=2&limit=2&sort_by=priority&sort_order=desc", headers=bob_headers).json()["data"]
+    assert len(page2["items"]) == 2
+    assert [item["priority"] for item in page2["items"]] == ["Medium", "Low"]
+
+    # Invalid query params return 422
+    assert client.get("/api/tasks?page=0", headers=bob_headers).status_code == 422
+    assert client.get("/api/tasks?limit=200", headers=bob_headers).status_code == 422
+    assert client.get("/api/tasks?status=Unknown", headers=bob_headers).status_code == 422
+    assert client.get("/api/tasks?priority=Urgent", headers=bob_headers).status_code == 422
+

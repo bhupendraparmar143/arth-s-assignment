@@ -1,16 +1,20 @@
 """HTTP routes for project-scoped and direct task operations."""
 
 import uuid
+from typing import Optional
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user, get_db
 from app.core.responses import success_response
+from app.modules.tasks.task_model import TaskPriority, TaskStatus
 from app.modules.tasks.task_schemas import (
+    SortOrder,
     TaskCreateRequest,
     TaskPatchRequest,
+    TaskSortField,
     TaskUpdateRequest,
 )
 from app.modules.tasks.task_service import TaskService
@@ -48,6 +52,40 @@ def list_project_tasks(
     return success_response(
         data=[task.model_dump(mode="json") for task in tasks],
         message="Project tasks retrieved successfully",
+    )
+
+
+@router.get("/tasks")
+def search_tasks(
+    search: Optional[str] = Query(default=None, max_length=200),
+    status_filter: Optional[TaskStatus] = Query(default=None, alias="status"),
+    priority: Optional[TaskPriority] = Query(default=None),
+    project_id: Optional[uuid.UUID] = Query(default=None),
+    assigned_to_me: bool = Query(default=False),
+    sort_by: TaskSortField = Query(default=TaskSortField.CREATED_AT),
+    sort_order: SortOrder = Query(default=SortOrder.DESC),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=10, ge=1, le=100),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Search, filter, sort, and paginate tasks across accessible projects only."""
+    result = TaskService.search_tasks(
+        db,
+        current_user,
+        search=search,
+        status=status_filter,
+        priority=priority,
+        project_id=project_id,
+        assigned_to_me=assigned_to_me,
+        sort_by=sort_by,
+        sort_order=sort_order,
+        page=page,
+        limit=limit,
+    )
+    return success_response(
+        data=result.model_dump(mode="json"),
+        message="Tasks retrieved successfully",
     )
 
 

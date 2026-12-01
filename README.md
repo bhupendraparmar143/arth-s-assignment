@@ -23,7 +23,7 @@ Status legend:
 | **Phase 5** | Project Management Module | **Verified** |
 | **Phase 6** | Project Membership Module | **Verified** |
 | **Phase 7** | Task Management Module | **Verified** |
-| **Phase 8** | Search, Filters and Pagination | **Planned** |
+| **Phase 8** | Search, Filters and Pagination | **Verified** |
 | **Phase 9** | Dashboard and Statistics | **Planned** |
 | **Phase 10** | Frontend Foundation and Authentication | **Planned** |
 | **Phase 11** | Project and Membership Frontend | **Planned** |
@@ -768,11 +768,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: `modules/tasks/`, passing `test_tasks.py` (5/5).
 - **Acceptance Criteria**: Non-members cannot create tasks, unrelated members cannot update tasks, Policy 5 checks existing task before mutation, Policy 7 evaluates only on transition to `Completed`, and only owner can delete `Todo` tasks.
 
-### Phase 8 — Search, Filters and Pagination (`Planned`)
-- **Scope**: Implement `GET /api/tasks` with keyword search (`title`/`description`), `status`, `priority`, `project_id`, sorting, pagination metadata, strict project-visibility scoping, and combined filter tests.
+### Phase 8 — Search, Filters and Pagination (`Verified`)
+- **Scope**: Implement `GET /api/tasks` with keyword search (`title`/`description`), `status`, `priority`, `project_id`, `assigned_to_me`, sorting (`created_at`, `updated_at`, `due_date`, `priority`), pagination metadata, strict project-visibility scoping, and combined filter tests.
 - **Dependencies**: Phase 7.
-- **Deliverables**: Task query repository & endpoint, passing filter/search/pagination tests.
-- **Acceptance Criteria**: Combined filters return accurate records and totals; inaccessible projects' tasks never appear.
+- **Deliverables**: Task discovery query & endpoint in `modules/tasks/`, passing discovery/filter/pagination tests in `test_tasks.py`.
+- **Acceptance Criteria**: Combined filters return accurate records and totals, invalid query params return `422`, and inaccessible projects' tasks never appear.
 
 ### Phase 9 — Dashboard and Statistics (`Planned`)
 - **Scope**: Implement `GET /api/dashboard/stats` returning scoped counts (`total_projects`, `active_projects`, `total_tasks`, `todo_tasks`, `in_progress_tasks`, `completed_tasks`, `pending_tasks`, `assigned_to_me_tasks`) and recent items, plus tests.
