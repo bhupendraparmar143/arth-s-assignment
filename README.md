@@ -17,7 +17,7 @@ Status legend:
 | :--- | :--- | :--- |
 | **Phase 0** | Requirement Analysis and Project Blueprint | **Verified** |
 | **Phase 1** | Project Initialization and Foundation | **Verified** |
-| **Phase 2** | Database Models and Migrations | **Planned** |
+| **Phase 2** | Database Models and Migrations | **Verified** |
 | **Phase 3** | Authentication and User Module | **Planned** |
 | **Phase 4** | Centralized PBAC Engine | **Planned** |
 | **Phase 5** | Project Management Module | **Planned** |
@@ -732,11 +732,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: Feature-based skeleton, `/api/health` endpoint, base React app, `.env.example` files, initial meaningful Git commits.
 - **Acceptance Criteria**: Backend starts cleanly, `/api/health` returns `200`, `test_health.py` passes (3/3), `vite build` succeeds, and CORS-enabled `/api/health` connectivity from `http://localhost:5173` verified.
 
-### Phase 2 — Database Models and Migrations (`Planned`)
+### Phase 2 — Database Models and Migrations (`Verified`)
 - **Scope**: Implement SQLAlchemy models (`User`, `Project`, `ProjectMember`, `Task`, `RevokedToken`), enums (`TaskStatus`, `TaskPriority`), FKs, unique constraints, indexes, and Alembic initial migration.
 - **Dependencies**: Phase 1.
-- **Deliverables**: ORM models, `alembic/` configuration, initial migration applied cleanly to PostgreSQL.
-- **Acceptance Criteria**: `alembic upgrade head` creates all tables, constraints, enums, and indexes on a clean database.
+- **Deliverables**: ORM models, `alembic/` configuration, initial migration (`48479d30cde4_initial_schema.py`), and schema tests (`test_models.py`).
+- **Acceptance Criteria**: `alembic upgrade head` / `downgrade base` / `upgrade head` round-trip succeeds and `test_models.py` passes (4/4) verifying tables, constraints, enums, and cascading deletes.
 
 ### Phase 3 — Authentication and User Module (`Planned`)
 - **Scope**: Implement registration, password hashing, login, JWT creation/validation, `jti` revocation on logout, `get_current_user` dependency, `/api/auth/*` and `/api/users/*`, and auth tests.
