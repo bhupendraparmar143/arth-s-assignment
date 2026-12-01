@@ -27,7 +27,7 @@ Status legend:
 | **Phase 9** | Dashboard and Statistics | **Verified** |
 | **Phase 10** | Frontend Foundation and Authentication | **Verified** |
 | **Phase 11** | Project and Membership Frontend | **Verified** |
-| **Phase 12** | Task Management Frontend | **Planned** |
+| **Phase 12** | Task Management Frontend | **Verified** |
 | **Phase 13** | Testing and Integration | **Planned** |
 | **Phase 14** | Docker and Deployment Readiness | **Planned** |
 | **Phase 15** | Documentation and Submission | **Planned** |
@@ -792,10 +792,10 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: `features/dashboard/`, `features/projects/`, `features/members/` pages and components, verified via Vite production build.
 - **Acceptance Criteria**: Full project & member CRUD wired to backend APIs with loading, empty, error, confirmation states, and owner-aware UX controls.
 
-### Phase 12 — Task Management Frontend (`Planned`)
-- **Scope**: Build Kanban-style + filterable Task Board, Task Creation modal/form (project member assignee dropdown), Task Details & Edit view, Status update dropdown with Policy 7 error feedback, Search, Filters, and Pagination controls.
+### Phase 12 — Task Management Frontend (`Verified`)
+- **Scope**: Build Kanban board (`Todo`, `In Progress`, `Completed`) + list view toggle, Task Card with quick status selector, Task Creation modal (with dynamic project-member assignee dropdown), Task Details & Edit view, Search, Project/Status/Priority/Assigned-to-me filters, sorting, Pagination, and Policy 7 completion validation feedback.
 - **Dependencies**: Phase 11.
-- **Deliverables**: `features/tasks/` pages and components.
+- **Deliverables**: `features/tasks/` pages and components, verified via Vite production build.
 - **Acceptance Criteria**: Complete task lifecycle works end-to-end including search, filters, pagination, and clear PBAC/validation feedback.
 
 ### Phase 13 — Testing and Integration (`Planned`)

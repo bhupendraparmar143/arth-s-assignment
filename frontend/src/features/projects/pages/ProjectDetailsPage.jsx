@@ -9,6 +9,7 @@ import Spinner from "../../../components/common/Spinner";
 import { useToast } from "../../../context/ToastContext";
 import { formatDate } from "../../../utils/date";
 import MemberManagementSection from "../../members/components/MemberManagementSection";
+import TaskFormModal from "../../tasks/components/TaskFormModal";
 import { taskService } from "../../tasks/services/taskService";
 import ProjectFormModal from "../components/ProjectFormModal";
 import { projectService } from "../services/projectService";
@@ -35,6 +36,7 @@ export default function ProjectDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editOpen, setEditOpen] = useState(false);
+  const [createTaskOpen, setCreateTaskOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -123,9 +125,9 @@ export default function ProjectDetailsPage() {
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Link to={`/tasks?project_id=${project.id}&create=1`}>
-              <Button size="sm">+ Create Task</Button>
-            </Link>
+            <Button size="sm" onClick={() => setCreateTaskOpen(true)}>
+              + Create Task
+            </Button>
             {project.is_owner && (
               <>
                 <Button size="sm" variant="secondary" onClick={() => setEditOpen(true)}>
@@ -163,9 +165,9 @@ export default function ProjectDetailsPage() {
             title="No tasks in this project"
             description="Create the first task to start tracking progress."
             action={
-              <Link to={`/tasks?project_id=${project.id}&create=1`}>
-                <Button size="sm">Create Task</Button>
-              </Link>
+              <Button size="sm" onClick={() => setCreateTaskOpen(true)}>
+                Create Task
+              </Button>
             }
           />
         ) : (
@@ -223,6 +225,16 @@ export default function ProjectDetailsPage() {
         onClose={() => setEditOpen(false)}
         onSubmit={handleUpdateProject}
         initialProject={project}
+      />
+
+      <TaskFormModal
+        isOpen={createTaskOpen}
+        onClose={() => setCreateTaskOpen(false)}
+        defaultProjectId={project.id}
+        onCreated={async () => {
+          showToast("Task created successfully", "success");
+          await loadData();
+        }}
       />
 
       <ConfirmDialog

@@ -4,25 +4,14 @@ import PublicOnlyRoute from "../features/auth/components/PublicOnlyRoute";
 import LoginPage from "../features/auth/pages/LoginPage";
 import ProfilePage from "../features/auth/pages/ProfilePage";
 import RegisterPage from "../features/auth/pages/RegisterPage";
-import { useAuth } from "../features/auth/hooks/useAuth";
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
 import ProjectMembersPage from "../features/members/pages/ProjectMembersPage";
 import ProjectDetailsPage from "../features/projects/pages/ProjectDetailsPage";
 import ProjectsPage from "../features/projects/pages/ProjectsPage";
+import TaskDetailsPage from "../features/tasks/pages/TaskDetailsPage";
+import TasksPage from "../features/tasks/pages/TasksPage";
 import AppLayout from "../layouts/AppLayout";
 import AuthLayout from "../layouts/AuthLayout";
-
-function TasksPlaceholder() {
-  const { user } = useAuth();
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-bold text-slate-900">Tasks</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Signed in as {user?.name}. Kanban board, search, filtering, pagination, and task detail pages will be wired in Phase 12.
-      </p>
-    </div>
-  );
-}
 
 export default function AppRouter() {
   return (
@@ -43,8 +32,8 @@ export default function AppRouter() {
             path="/projects/:projectId/members"
             element={<ProjectMembersPage />}
           />
-          <Route path="/tasks" element={<TasksPlaceholder />} />
-          <Route path="/tasks/:taskId" element={<TasksPlaceholder />} />
+          <Route path="/tasks" element={<TasksPage />} />
+          <Route path="/tasks/:taskId" element={<TaskDetailsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>
