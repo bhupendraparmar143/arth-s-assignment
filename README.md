@@ -19,7 +19,7 @@ Status legend:
 | **Phase 1** | Project Initialization and Foundation | **Verified** |
 | **Phase 2** | Database Models and Migrations | **Verified** |
 | **Phase 3** | Authentication and User Module | **Verified** |
-| **Phase 4** | Centralized PBAC Engine | **Planned** |
+| **Phase 4** | Centralized PBAC Engine | **Verified** |
 | **Phase 5** | Project Management Module | **Planned** |
 | **Phase 6** | Project Membership Module | **Planned** |
 | **Phase 7** | Task Management Module | **Planned** |
@@ -744,10 +744,10 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: Auth & user modules (`modules/auth/`, `modules/users/`, `core/security.py`, `core/dependencies.py`), protected endpoints, passing `test_auth.py` (6/6) & `test_users.py` (2/2).
 - **Acceptance Criteria**: Registration, login, logout revocation, profile retrieval/update, user search, and missing/invalid/expired/revoked token rejection all pass automated tests.
 
-### Phase 4 — Centralized PBAC Engine (`Planned`)
+### Phase 4 — Centralized PBAC Engine (`Verified`)
 - **Scope**: Implement `authorization/policy_engine.py` (`authorize(user, action, resource, context)`), `project_policies.py`, `task_policies.py`, `authorization_errors.py`, and dedicated unit tests for all 7 mandatory policies.
 - **Dependencies**: Phase 2 & Phase 3.
-- **Deliverables**: Centralized PBAC layer, passing `test_authorization.py` covering positive and negative cases for all 7 policies.
+- **Deliverables**: Centralized PBAC layer (`backend/app/authorization/`), passing `test_authorization.py` (8/8) covering positive and negative cases for all 7 mandatory policies plus supporting policies.
 - **Acceptance Criteria**: Zero RBAC; every policy returns deterministic allow/deny decisions and passes unit tests before any business endpoints are exposed.
 
 ### Phase 5 — Project Management Module (`Planned`)
