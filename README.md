@@ -29,7 +29,7 @@ Status legend:
 | **Phase 11** | Project and Membership Frontend | **Verified** |
 | **Phase 12** | Task Management Frontend | **Verified** |
 | **Phase 13** | Testing and Integration | **Tested** *(Browser UI check manual/pending Chrome DevTools)* |
-| **Phase 14** | Docker and Deployment Readiness | **Planned** |
+| **Phase 14** | Docker and Deployment Readiness | **Completed** *(Pending Docker Engine Run)* |
 | **Phase 15** | Documentation and Submission | **Planned** |
 | **Phase 16** | Final Review and Verification | **Planned** |
 | **Phase 17** | Optional Bonus Enhancements | **Planned** |
@@ -804,11 +804,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: `test_e2e_workflow.py`, 40/40 passing Pytest suite, verified live HTTP/CORS & Vite production build.
 - **Acceptance Criteria**: Automated backend & API E2E tests pass (40/40) and live servers respond cleanly; interactive browser UI click-through awaits manual verification or Chrome remote debugging (`DevToolsActivePort` was unavailable in this environment).
 
-### Phase 14 — Docker and Deployment Readiness (`Planned`)
-- **Scope**: Author `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml` (PostgreSQL + persistent volume + healthcheck + automatic Alembic migrations), and verify `docker compose up --build` from scratch.
+### Phase 14 — Docker and Deployment Readiness (`Completed — Pending Docker Engine Run`)
+- **Scope**: Author `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile` (multi-stage Node -> Nginx), `frontend/nginx.conf`, `frontend/.dockerignore`, and `docker-compose.yml` (PostgreSQL 16 + `postgres_data` persistent volume + health checks + automatic `alembic upgrade head` on backend startup).
 - **Dependencies**: Phase 13.
-- **Deliverables**: Working Dockerized multi-container stack.
-- **Acceptance Criteria**: Clean `docker compose up --build` starts DB, applies migrations, serves backend & frontend, persists data across restarts.
+- **Deliverables**: Complete Dockerfiles and Docker Compose configuration validated for YAML structure.
+- **Acceptance Criteria**: Configuration ready for `docker compose up --build`; live container build/startup could not be executed in this environment because Docker Engine is not installed on the host machine.
 
 ### Phase 15 — Documentation and Submission (`Planned`)
 - **Scope**: Update `README.md` with actual verified setup/Docker/test/API instructions, finalize `docs/architecture.md`, export Postman collection / verify Swagger `/docs`, verify `.env.example` and clean Git history without secrets.
