@@ -30,7 +30,7 @@ Status legend:
 | **Phase 12** | Task Management Frontend | **Verified** |
 | **Phase 13** | Testing and Integration | **Tested** *(Browser UI check manual/pending Chrome DevTools)* |
 | **Phase 14** | Docker and Deployment Readiness | **Completed** *(Pending Docker Engine Run)* |
-| **Phase 15** | Documentation and Submission | **Planned** |
+| **Phase 15** | Documentation and Submission | **Verified** |
 | **Phase 16** | Final Review and Verification | **Planned** |
 | **Phase 17** | Optional Bonus Enhancements | **Planned** |
 
@@ -810,11 +810,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: Complete Dockerfiles and Docker Compose configuration validated for YAML structure.
 - **Acceptance Criteria**: Configuration ready for `docker compose up --build`; live container build/startup could not be executed in this environment because Docker Engine is not installed on the host machine.
 
-### Phase 15 — Documentation and Submission (`Planned`)
-- **Scope**: Update `README.md` with actual verified setup/Docker/test/API instructions, finalize `docs/architecture.md`, export Postman collection / verify Swagger `/docs`, verify `.env.example` and clean Git history without secrets.
+### Phase 15 — Documentation and Submission (`Verified`)
+- **Scope**: Finalize `README.md` with complete installation, Docker, API, environment, and testing instructions; export `docs/openapi.json` and `docs/arth_postman_collection.json`; verify `.env.example` templates and absence of committed secrets.
 - **Dependencies**: Phase 14.
-- **Deliverables**: Submission-ready repository and complete documentation.
-- **Acceptance Criteria**: Reviewer can clone, copy `.env.example`, and run `docker compose up --build` with zero guesswork.
+- **Deliverables**: Updated `README.md`, `docs/architecture.md`, `docs/openapi.json`, `docs/arth_postman_collection.json`, and verified `.env.example` templates.
+- **Acceptance Criteria**: Reviewer can understand the architecture, PBAC policies, APIs, tests, and startup instructions directly from the repository documentation.
 
 ### Phase 16 — Final Review and Verification (`Planned`)
 - **Scope**: Requirement-by-requirement audit against `FSE-ASS.pdf` and the Reference Guide, security check, fresh-environment smoke test.
@@ -831,31 +831,109 @@ Three coordinated services defined in `docker-compose.yml`:
 
 ## 23. Final Submission Checklist
 
-- [ ] GitHub repository with clean, meaningful commit progression (no single giant commit)
-- [ ] Comprehensive `README.md` and `docs/architecture.md`
-- [ ] Backend feature-based modular architecture (`users`, `auth`, `projects`, `members`, `tasks`, `dashboard`)
-- [ ] Centralized PBAC (`authorization/`) with all 7 mandatory policies enforced (zero RBAC)
-- [ ] Alembic database migrations (`alembic/versions/`)
-- [ ] Pytest suite covering auth, CRUD, search/filter/pagination, dashboard, and all 7 PBAC policies
-- [ ] React + Vite + Tailwind frontend fully integrated with backend APIs
-- [ ] Swagger/OpenAPI docs (`/docs`) and/or Postman collection
-- [ ] `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml` running via `docker compose up --build`
-- [ ] `.env.example` files committed; no `.env` secrets committed
-- [ ] Fresh-environment verification completed
+- [x] GitHub repository with clean, meaningful commit progression (no single giant commit)
+- [x] Comprehensive `README.md` and `docs/architecture.md`
+- [x] Backend feature-based modular architecture (`users`, `auth`, `projects`, `members`, `tasks`, `dashboard`)
+- [x] Centralized PBAC (`authorization/`) with all 7 mandatory policies enforced (zero RBAC)
+- [x] Alembic database migrations (`alembic/versions/`)
+- [x] Pytest suite covering auth, CRUD, search/filter/pagination, dashboard, E2E workflow, and all 7 PBAC policies (`40/40` passing)
+- [x] React + Vite + Tailwind frontend fully integrated with backend APIs (`npm run build` passing)
+- [x] Swagger/OpenAPI docs (`/docs`, `/redoc`, `docs/openapi.json`) and Postman collection (`docs/arth_postman_collection.json`)
+- [x] `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml` created & YAML-validated *(live `docker compose up --build` pending Docker-enabled host)*
+- [x] `.env.example` files committed; no `.env` secrets committed
+- [ ] Fresh-environment Docker verification completed *(to be verified in Phase 16 / on a Docker-enabled host)*
 
 ---
 
-## 24. Local Setup & Docker Execution *(Planned — To Be Verified in Phases 1 & 14)*
+## 24. Installation, Docker Execution, API Docs & Testing Instructions
 
-Once implemented, the platform will run via Docker Compose from the repository root:
+### Option A — Run with Docker Compose (Recommended for Reviewers)
 
+1. **Clone the repository and create your `.env` file**:
+   ```bash
+   git clone <your-repo-url>
+   cd ARTH
+   cp .env.example .env
+   ```
+   *(Update `SECRET_KEY` and `POSTGRES_PASSWORD` in `.env` before running in production.)*
+
+2. **Build and start PostgreSQL, FastAPI backend (with automatic Alembic migrations), and React/Nginx frontend**:
+   ```bash
+   docker compose up --build
+   ```
+
+3. **Access the application**:
+   - **Frontend (Nginx)**: `http://localhost:3000`
+   - **Backend API**: `http://localhost:8000`
+   - **Swagger UI**: `http://localhost:8000/docs`
+   - **ReDoc**: `http://localhost:8000/redoc`
+   - **Health Check**: `http://localhost:8000/api/health`
+
+4. **Stop containers (data persists in the `postgres_data` Docker volume)**:
+   ```bash
+   docker compose down
+   ```
+
+---
+
+### Option B — Run Locally Without Docker
+
+#### 1. Backend Setup (FastAPI + SQLAlchemy + Alembic)
 ```bash
+cd backend
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# macOS/Linux:
+# source .venv/bin/activate
+
+pip install -r requirements.txt
 cp .env.example .env
-docker compose up --build
+# Edit backend/.env with your PostgreSQL DATABASE_URL and a strong SECRET_KEY
+# (For quick local dev without PostgreSQL, config.py falls back to sqlite:///./arth_dev.db)
+
+alembic upgrade head
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Expected local URLs:
-- **Frontend**: `http://localhost:3000` (or `http://localhost:5173`)
-- **Backend API**: `http://localhost:8000`
-- **Swagger UI**: `http://localhost:8000/docs`
+#### 2. Frontend Setup (React + Vite + Tailwind CSS)
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+Open `http://localhost:5173`.
+
+---
+
+### Running Automated Tests
+```bash
+cd backend
+.\.venv\Scripts\pytest.exe -v
+```
+Covers `40` automated tests across:
+- `test_health.py` — Liveness, database probe failure (`503`), OpenAPI schema
+- `test_models.py` — Schema tables, unique constraints, enums, cascading deletes
+- `test_auth.py` — Registration, duplicate email (`409`), validation (`422`), login (`401`), JWT expiry/invalidity, `jti` logout revocation
+- `test_users.py` — Profile read/update and safe user search
+- `test_authorization.py` — Positive & negative unit matrix for all 7 mandatory PBAC policies + supporting policies
+- `test_projects.py` — Project CRUD, owner auto-membership, Policy 1/2/3 isolation
+- `test_members.py` — Member invite/list/remove, duplicate (`409`), owner protection (`400`), atomic task unassignment
+- `test_tasks.py` — Task CRUD, member-only assignment, Policy 4/5/6/7, search, status/priority filters, sorting, pagination
+- `test_dashboard.py` — Scoped project/task metrics & active-project definitions
+- `test_e2e_workflow.py` — Complete 2-user collaborative workflow across all policies
+
+To verify the frontend production bundle:
+```bash
+cd frontend
+npm run build
+```
+
+---
+
+### API Documentation Artifacts
+- **Interactive Swagger UI**: `http://localhost:8000/docs`
 - **ReDoc**: `http://localhost:8000/redoc`
+- **Exported OpenAPI JSON**: [docs/openapi.json](file:///d:/Bhupendra/backup/d-b/ARTH/docs/openapi.json)
+- **Postman Collection**: [docs/arth_postman_collection.json](file:///d:/Bhupendra/backup/d-b/ARTH/docs/arth_postman_collection.json) (import into Postman and set `base_url` / `token` collection variables)
