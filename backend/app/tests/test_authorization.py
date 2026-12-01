@@ -227,3 +227,23 @@ def test_supporting_policies_and_engine_guards() -> None:
 
     with pytest.raises(UnknownPolicyActionError):
         authorize(owner, "invalid:action", project)
+
+
+def test_yaml_policy_configuration_loads_all_mandatory_policies() -> None:
+    from app.authorization.policy_engine import load_policy_registry
+
+    registry = load_policy_registry()
+    expected_actions = {
+        "project:view",
+        "project:update",
+        "project:delete",
+        "project:manage_members",
+        "task:create",
+        "task:view",
+        "task:update",
+        "task:delete",
+        "task:complete",
+    }
+    assert expected_actions.issubset(set(registry.keys()))
+    assert registry["task:update"].match == "any"
+    assert registry["task:delete"].match == "all"

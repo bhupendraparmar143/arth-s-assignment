@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.authorization import AuthorizationContext, PolicyAction, authorize
 from app.core.exceptions import ResourceNotFoundError
+from app.modules.activity.activity_service import ActivityService
 from app.modules.members.member_repository import MemberRepository
 from app.modules.projects.project_model import Project
 from app.modules.projects.project_repository import ProjectRepository
@@ -55,6 +56,13 @@ class ProjectService:
         )
         # Project owner is automatically added as a project member atomically
         MemberRepository.add_member(db=db, project_id=project.id, user_id=current_user.id)
+        ActivityService.record_event(
+            db,
+            project_id=project.id,
+            actor_id=current_user.id,
+            event_type="project.created",
+            summary=f"Created project '{project.name}'",
+        )
         db.commit()
         loaded = ProjectRepository.get_by_id(db, project.id) or project
         return _to_project_response(loaded, current_user, member_count=1, task_count=0)
@@ -106,6 +114,13 @@ class ProjectService:
             project=project,
             name=payload.name,
             description=payload.description,
+        )
+        ActivityService.record_event(
+            db,
+            project_id=updated.id,
+            actor_id=current_user.id,
+            event_type="project.updated",
+            summary=f"Updated project '{updated.name}'",
         )
         db.commit()
         member_count, task_count = ProjectRepository.get_counts(db, updated.id)

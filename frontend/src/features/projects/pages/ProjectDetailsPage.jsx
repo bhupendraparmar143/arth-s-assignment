@@ -7,7 +7,7 @@ import EmptyState from "../../../components/common/EmptyState";
 import ErrorAlert from "../../../components/common/ErrorAlert";
 import Spinner from "../../../components/common/Spinner";
 import { useToast } from "../../../context/ToastContext";
-import { formatDate } from "../../../utils/date";
+import { formatDate, formatDateTime } from "../../../utils/date";
 import MemberManagementSection from "../../members/components/MemberManagementSection";
 import TaskFormModal from "../../tasks/components/TaskFormModal";
 import { taskService } from "../../tasks/services/taskService";
@@ -33,6 +33,7 @@ export default function ProjectDetailsPage() {
 
   const [project, setProject] = useState(null);
   const [tasks, setTasks] = useState([]);
+  const [activity, setActivity] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editOpen, setEditOpen] = useState(false);
@@ -44,12 +45,14 @@ export default function ProjectDetailsPage() {
     setLoading(true);
     setError("");
     try {
-      const [projData, taskData] = await Promise.all([
+      const [projData, taskData, activityData] = await Promise.all([
         projectService.getProject(projectId),
         taskService.listProjectTasks(projectId),
+        projectService.getProjectActivity(projectId),
       ]);
       setProject(projData);
       setTasks(taskData);
+      setActivity(activityData);
     } catch (err) {
       setError(err.message || "Failed to load project details");
     } finally {
@@ -218,6 +221,30 @@ export default function ProjectDetailsPage() {
           isOwner={project.is_owner}
           onMembersChanged={loadData}
         />
+      </section>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-lg font-semibold text-slate-900">Activity Timeline</h2>
+        <p className="mb-4 text-xs text-slate-500">
+          Recent audit events recorded for this project.
+        </p>
+
+        {activity.length === 0 ? (
+          <p className="text-sm text-slate-500">No activity recorded yet.</p>
+        ) : (
+          <ol className="space-y-3 border-l-2 border-slate-200 pl-4">
+            {activity.map((event) => (
+              <li key={event.id} className="relative text-sm">
+                <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-indigo-500" />
+                <p className="font-medium text-slate-900">{event.summary}</p>
+                <p className="text-xs text-slate-500">
+                  {event.actor?.name || "System"} · {event.event_type} ·{" "}
+                  {formatDateTime(event.created_at)}
+                </p>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
 
       <ProjectFormModal

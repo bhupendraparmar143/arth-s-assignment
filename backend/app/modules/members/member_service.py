@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.authorization import AuthorizationContext, PolicyAction, authorize
 from app.core.exceptions import BusinessRuleError, ConflictError, ResourceNotFoundError
+from app.modules.activity.activity_service import ActivityService
 from app.modules.members.member_model import ProjectMember
 from app.modules.members.member_repository import MemberRepository
 from app.modules.members.member_schemas import AddMemberRequest, MemberResponse
@@ -83,6 +84,13 @@ class MemberService:
 
         try:
             membership = MemberRepository.add_member(db, project.id, target_user.id)
+            ActivityService.record_event(
+                db,
+                project_id=project.id,
+                actor_id=current_user.id,
+                event_type="member.added",
+                summary=f"Added {target_user.name} ({target_user.email}) to project",
+            )
             db.commit()
         except IntegrityError as exc:
             db.rollback()
@@ -111,6 +119,14 @@ class MemberService:
         if membership is None:
             raise ResourceNotFoundError("Project membership not found")
 
+        removed_name = membership.user.name if membership.user else str(target_user_id)
         MemberRepository.unassign_member_tasks(db, project.id, target_user_id)
         MemberRepository.remove_member(db, membership)
+        ActivityService.record_event(
+            db,
+            project_id=project.id,
+            actor_id=current_user.id,
+            event_type="member.removed",
+            summary=f"Removed {removed_name} from project",
+        )
         db.commit()

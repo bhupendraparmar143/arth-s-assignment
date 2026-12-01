@@ -32,7 +32,7 @@ Status legend:
 | **Phase 14** | Docker and Deployment Readiness | **Completed** *(Pending Docker Engine Run)* |
 | **Phase 15** | Documentation and Submission | **Verified** |
 | **Phase 16** | Final Review and Verification | **Verified** *(Docker & Browser UI pending host tools)* |
-| **Phase 17** | Optional Bonus Enhancements | **Planned** |
+| **Phase 17** | Optional Bonus Enhancements | **Verified** *(YAML PBAC, Activity Timeline, CI/CD)* |
 
 ---
 
@@ -822,10 +822,14 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: Final audit report confirming all mandatory backend/frontend modules, 7 PBAC policies, Alembic migrations, OpenAPI/Postman docs, and Docker configs.
 - **Acceptance Criteria**: All automated checks pass (`40/40` Pytest, Alembic round-trip, Vite build, zero RBAC, zero committed secrets); live `docker compose up --build` and interactive Chrome browser click-through await a host with Docker Engine & Chrome remote debugging enabled.
 
-### Phase 17 — Optional Bonus Enhancements (`Planned — Conditional`)
-- **Scope**: Evaluate and optionally implement JSON/YAML configurable PBAC policies, audit logging / activity timeline, refresh tokens, or GitHub Actions CI/CD without destabilizing core functionality.
+### Phase 17 — Optional Bonus Enhancements (`Verified`)
+- **Scope**: Implemented three production-grade bonus enhancements without destabilizing core behavior:
+  1. **Configurable YAML PBAC Engine**: Declarative policy rules in `backend/app/authorization/policies.yaml` loaded and evaluated by `policy_engine.py`.
+  2. **Audit Logging & Project Activity Timeline**: `activity_logs` table + Alembic migration (`9f8ee1cc15b5_add_activity_logs.py`), `modules/activity/`, `GET /api/projects/{project_id}/activity` (PBAC-protected), and Activity Timeline UI on `ProjectDetailsPage`.
+  3. **GitHub Actions CI/CD**: `.github/workflows/ci.yml` running Alembic round-trip, Pytest, Vite production build, and Docker Compose validation/build.
 - **Dependencies**: Phase 16 complete and verified.
-- **Deliverables**: Selected bonus features + regression test pass.
+- **Deliverables**: `policies.yaml`, `modules/activity/`, `.github/workflows/ci.yml`, `test_activity.py`, and updated `docs/openapi.json`.
+- **Acceptance Criteria**: All 42 Pytest tests pass (`42/42`), Alembic round-trip passes across both migrations, and Vite production build succeeds.
 
 ---
 
@@ -836,7 +840,7 @@ Three coordinated services defined in `docker-compose.yml`:
 - [x] Backend feature-based modular architecture (`users`, `auth`, `projects`, `members`, `tasks`, `dashboard`)
 - [x] Centralized PBAC (`authorization/`) with all 7 mandatory policies enforced (zero RBAC)
 - [x] Alembic database migrations (`alembic/versions/`)
-- [x] Pytest suite covering auth, CRUD, search/filter/pagination, dashboard, E2E workflow, and all 7 PBAC policies (`40/40` passing)
+- [x] Pytest suite covering auth, CRUD, search/filter/pagination, dashboard, E2E workflow, activity timeline, and all 7 PBAC policies (`42/42` passing)
 - [x] React + Vite + Tailwind frontend fully integrated with backend APIs (`npm run build` passing)
 - [x] Swagger/OpenAPI docs (`/docs`, `/redoc`, `docs/openapi.json`) and Postman collection (`docs/arth_postman_collection.json`)
 - [x] `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml` created & YAML-validated *(live `docker compose up --build` pending Docker-enabled host)*
@@ -912,7 +916,8 @@ Open `http://localhost:5173`.
 cd backend
 .\.venv\Scripts\pytest.exe -v
 ```
-Covers `40` automated tests across:
+Covers `42` automated tests across:
+- `test_activity.py` — Audit log recording & PBAC-scoped project activity timeline
 - `test_health.py` — Liveness, database probe failure (`503`), OpenAPI schema
 - `test_models.py` — Schema tables, unique constraints, enums, cascading deletes
 - `test_auth.py` — Registration, duplicate email (`409`), validation (`422`), login (`401`), JWT expiry/invalidity, `jti` logout revocation

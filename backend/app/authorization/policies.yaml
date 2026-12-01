@@ -1,0 +1,68 @@
+# Declarative Policy-Based Access Control (PBAC) policy definitions.
+# Evaluated centrally by app.authorization.policy_engine.authorize().
+
+policies:
+  project:view:
+    resource_type: Project
+    match: all
+    conditions:
+      - is_project_member
+    deny_message: "You must be a member of this project to view it"
+
+  project:update:
+    resource_type: Project
+    match: all
+    conditions:
+      - is_project_owner
+    deny_message: "Only the project owner can update project details"
+
+  project:delete:
+    resource_type: Project
+    match: all
+    conditions:
+      - is_project_owner
+    deny_message: "Only the project owner can delete this project"
+
+  project:manage_members:
+    resource_type: Project
+    match: all
+    conditions:
+      - is_project_owner
+    deny_message: "Only the project owner can manage project members"
+
+  task:create:
+    resource_type: Project
+    match: all
+    conditions:
+      - is_project_member
+    deny_message: "Only project members can create tasks in this project"
+
+  task:view:
+    resource_type: Task
+    match: all
+    conditions:
+      - is_task_project_member
+    deny_message: "You must be a member of the project to view this task"
+
+  task:update:
+    resource_type: Task
+    match: any
+    conditions:
+      - is_task_creator
+      - is_task_assignee
+    deny_message: "Only the task creator or current assignee can update this task"
+
+  task:delete:
+    resource_type: Task
+    match: all
+    conditions:
+      - is_task_todo
+      - is_task_project_owner
+    deny_message: "Tasks can only be deleted by the project owner while in Todo status"
+
+  task:complete:
+    resource_type: Task
+    match: all
+    conditions:
+      - has_valid_completion_state
+    deny_message: "Task completion requirements are not met"

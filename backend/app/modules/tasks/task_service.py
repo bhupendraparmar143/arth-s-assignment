@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.authorization import AuthorizationContext, PolicyAction, authorize
 from app.core.exceptions import BusinessRuleError, ResourceNotFoundError
+from app.modules.activity.activity_service import ActivityService
 from app.modules.members.member_repository import MemberRepository
 from app.modules.projects.project_repository import ProjectRepository
 from app.modules.tasks.task_model import Task, TaskPriority, TaskStatus
@@ -139,6 +140,13 @@ class TaskService:
             priority=payload.priority,
             due_date=payload.due_date,
         )
+        ActivityService.record_event(
+            db,
+            project_id=project.id,
+            actor_id=current_user.id,
+            event_type="task.created",
+            summary=f"Created task '{task.title}'",
+        )
         db.commit()
         loaded = TaskRepository.get_by_id(db, task.id) or task
         return _to_task_response(loaded, current_user)
@@ -246,6 +254,7 @@ class TaskService:
                 AuthorizationContext(candidate_state=candidate),
             )
 
+        previous_status = task.status
         updated = TaskRepository.update(
             db,
             task,
@@ -255,6 +264,18 @@ class TaskService:
             priority=candidate.priority,
             status=candidate.status,
             due_date=candidate.due_date,
+        )
+        event_type = (
+            "task.completed"
+            if previous_status != TaskStatus.COMPLETED and updated.status == TaskStatus.COMPLETED
+            else "task.updated"
+        )
+        ActivityService.record_event(
+            db,
+            project_id=updated.project_id,
+            actor_id=current_user.id,
+            event_type=event_type,
+            summary=f"Updated task '{updated.title}' (status: {updated.status.value})",
         )
         db.commit()
         loaded = TaskRepository.get_by_id(db, updated.id) or updated
@@ -276,5 +297,14 @@ class TaskService:
             task,
             AuthorizationContext(project_owner_id=task.project.owner_id),
         )
+        project_id = task.project_id
+        task_title = task.title
         TaskRepository.delete(db, task)
+        ActivityService.record_event(
+            db,
+            project_id=project_id,
+            actor_id=current_user.id,
+            event_type="task.deleted",
+            summary=f"Deleted task '{task_title}'",
+        )
         db.commit()

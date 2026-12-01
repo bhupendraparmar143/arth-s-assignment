@@ -24,4 +24,11 @@ export const projectService = {
   async deleteProject(projectId) {
     await apiClient.delete(`/api/projects/${projectId}`);
   },
+
+  async getProjectActivity(projectId, limit = 20) {
+    const res = await apiClient.get(`/api/projects/${projectId}/activity`, {
+      params: { limit },
+    });
+    return res.data;
+  },
 };
