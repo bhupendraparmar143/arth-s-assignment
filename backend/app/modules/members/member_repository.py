@@ -3,10 +3,11 @@
 import uuid
 from typing import Optional
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.modules.members.member_model import ProjectMember
+from app.modules.tasks.task_model import Task
 
 
 class MemberRepository:
@@ -37,6 +38,16 @@ class MemberRepository:
         return db.scalar(stmt)
 
     @staticmethod
+    def list_members(db: Session, project_id: uuid.UUID) -> list[ProjectMember]:
+        stmt = (
+            select(ProjectMember)
+            .options(joinedload(ProjectMember.user))
+            .where(ProjectMember.project_id == project_id)
+            .order_by(ProjectMember.joined_at.asc())
+        )
+        return list(db.scalars(stmt).all())
+
+    @staticmethod
     def add_member(
         db: Session,
         project_id: uuid.UUID,
@@ -47,3 +58,23 @@ class MemberRepository:
         db.flush()
         db.refresh(membership)
         return membership
+
+    @staticmethod
+    def remove_member(db: Session, membership: ProjectMember) -> None:
+        db.delete(membership)
+        db.flush()
+
+    @staticmethod
+    def unassign_member_tasks(
+        db: Session,
+        project_id: uuid.UUID,
+        user_id: uuid.UUID,
+    ) -> int:
+        stmt = (
+            update(Task)
+            .where(Task.project_id == project_id, Task.assignee_id == user_id)
+            .values(assignee_id=None)
+        )
+        result = db.execute(stmt)
+        db.flush()
+        return int(result.rowcount or 0)
