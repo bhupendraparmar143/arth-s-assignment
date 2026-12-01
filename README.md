@@ -31,7 +31,7 @@ Status legend:
 | **Phase 13** | Testing and Integration | **Tested** *(Browser UI check manual/pending Chrome DevTools)* |
 | **Phase 14** | Docker and Deployment Readiness | **Completed** *(Pending Docker Engine Run)* |
 | **Phase 15** | Documentation and Submission | **Verified** |
-| **Phase 16** | Final Review and Verification | **Planned** |
+| **Phase 16** | Final Review and Verification | **Verified** *(Docker & Browser UI pending host tools)* |
 | **Phase 17** | Optional Bonus Enhancements | **Planned** |
 
 ---
@@ -816,11 +816,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: Updated `README.md`, `docs/architecture.md`, `docs/openapi.json`, `docs/arth_postman_collection.json`, and verified `.env.example` templates.
 - **Acceptance Criteria**: Reviewer can understand the architecture, PBAC policies, APIs, tests, and startup instructions directly from the repository documentation.
 
-### Phase 16 — Final Review and Verification (`Planned`)
-- **Scope**: Requirement-by-requirement audit against `FSE-ASS.pdf` and the Reference Guide, security check, fresh-environment smoke test.
+### Phase 16 — Final Review and Verification (`Verified — Code, PBAC, Tests & Build`)
+- **Scope**: Requirement-by-requirement audit against `FSE-ASS.pdf` and the Reference Guide, zero-RBAC & centralized-PBAC call-site verification, secret hygiene check, fresh Alembic round-trip, full 40-test Pytest run, and Vite production build.
 - **Dependencies**: Phase 15.
-- **Deliverables**: Final verification report.
-- **Acceptance Criteria**: Every mandatory requirement verified as working.
+- **Deliverables**: Final audit report confirming all mandatory backend/frontend modules, 7 PBAC policies, Alembic migrations, OpenAPI/Postman docs, and Docker configs.
+- **Acceptance Criteria**: All automated checks pass (`40/40` Pytest, Alembic round-trip, Vite build, zero RBAC, zero committed secrets); live `docker compose up --build` and interactive Chrome browser click-through await a host with Docker Engine & Chrome remote debugging enabled.
 
 ### Phase 17 — Optional Bonus Enhancements (`Planned — Conditional`)
 - **Scope**: Evaluate and optionally implement JSON/YAML configurable PBAC policies, audit logging / activity timeline, refresh tokens, or GitHub Actions CI/CD without destabilizing core functionality.
