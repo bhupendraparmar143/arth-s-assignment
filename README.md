@@ -20,7 +20,7 @@ Status legend:
 | **Phase 2** | Database Models and Migrations | **Verified** |
 | **Phase 3** | Authentication and User Module | **Verified** |
 | **Phase 4** | Centralized PBAC Engine | **Verified** |
-| **Phase 5** | Project Management Module | **Planned** |
+| **Phase 5** | Project Management Module | **Verified** |
 | **Phase 6** | Project Membership Module | **Planned** |
 | **Phase 7** | Task Management Module | **Planned** |
 | **Phase 8** | Search, Filters and Pagination | **Planned** |
@@ -750,11 +750,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: Centralized PBAC layer (`backend/app/authorization/`), passing `test_authorization.py` (8/8) covering positive and negative cases for all 7 mandatory policies plus supporting policies.
 - **Acceptance Criteria**: Zero RBAC; every policy returns deterministic allow/deny decisions and passes unit tests before any business endpoints are exposed.
 
-### Phase 5 — Project Management Module (`Planned`)
+### Phase 5 — Project Management Module (`Verified`)
 - **Scope**: Implement project CRUD (`POST/GET/PUT/DELETE /api/projects`), automatic owner membership on creation, PBAC enforcement for Policies 1, 2, 3, and project tests.
 - **Dependencies**: Phase 4.
-- **Deliverables**: `modules/projects/`, passing `test_projects.py`.
-- **Acceptance Criteria**: Non-members cannot view projects (`403`), non-owners cannot update/delete (`403`), accessible project listing excludes private projects.
+- **Deliverables**: `modules/projects/`, `modules/members/member_repository.py` membership primitives, passing `test_projects.py` (4/4).
+- **Acceptance Criteria**: Non-members cannot view projects (`403`), non-owners cannot update/delete (`403`), accessible project listing excludes private projects, and deletion cascades cleanly.
 
 ### Phase 6 — Project Membership Module (`Planned`)
 - **Scope**: Implement add/list/remove member endpoints, user existence validation, duplicate prevention (`409`), owner-only management enforcement, owner removal block, task unassignment on member removal, and membership tests.
