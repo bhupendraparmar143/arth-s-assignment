@@ -22,7 +22,7 @@ Status legend:
 | **Phase 4** | Centralized PBAC Engine | **Verified** |
 | **Phase 5** | Project Management Module | **Verified** |
 | **Phase 6** | Project Membership Module | **Verified** |
-| **Phase 7** | Task Management Module | **Planned** |
+| **Phase 7** | Task Management Module | **Verified** |
 | **Phase 8** | Search, Filters and Pagination | **Planned** |
 | **Phase 9** | Dashboard and Statistics | **Planned** |
 | **Phase 10** | Frontend Foundation and Authentication | **Planned** |
@@ -762,11 +762,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: `modules/members/`, passing `test_members.py` (3/3).
 - **Acceptance Criteria**: Duplicate memberships blocked, non-owners cannot add/remove, owner cannot be removed, removed member's project tasks are unassigned cleanly.
 
-### Phase 7 — Task Management Module (`Planned`)
-- **Scope**: Implement task CRUD (`POST /api/projects/{id}/tasks`, `GET /api/projects/{id}/tasks`, `GET/PUT/PATCH/DELETE /api/tasks/{id}`), member-only assignee validation, due date validation, and PBAC enforcement for Policies 4, 5, 6, and 7.
+### Phase 7 — Task Management Module (`Verified`)
+- **Scope**: Implement task CRUD (`POST /api/projects/{id}/tasks`, `GET /api/projects/{id}/tasks`, `GET/PUT/PATCH/DELETE /api/tasks/{id}`), member-only assignee validation, due date normalization, and PBAC enforcement for Policies 4, 5, 6, and 7.
 - **Dependencies**: Phase 6.
-- **Deliverables**: `modules/tasks/`, passing `test_tasks.py` for CRUD and task policies.
-- **Acceptance Criteria**: Non-members cannot create tasks, unrelated members cannot update tasks, only owner can delete `Todo` tasks, completion fails without assignee or required fields.
+- **Deliverables**: `modules/tasks/`, passing `test_tasks.py` (5/5).
+- **Acceptance Criteria**: Non-members cannot create tasks, unrelated members cannot update tasks, Policy 5 checks existing task before mutation, Policy 7 evaluates only on transition to `Completed`, and only owner can delete `Todo` tasks.
 
 ### Phase 8 — Search, Filters and Pagination (`Planned`)
 - **Scope**: Implement `GET /api/tasks` with keyword search (`title`/`description`), `status`, `priority`, `project_id`, sorting, pagination metadata, strict project-visibility scoping, and combined filter tests.
