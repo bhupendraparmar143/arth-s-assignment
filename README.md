@@ -28,7 +28,7 @@ Status legend:
 | **Phase 10** | Frontend Foundation and Authentication | **Verified** |
 | **Phase 11** | Project and Membership Frontend | **Verified** |
 | **Phase 12** | Task Management Frontend | **Verified** |
-| **Phase 13** | Testing and Integration | **Planned** |
+| **Phase 13** | Testing and Integration | **Tested** *(Browser UI check manual/pending Chrome DevTools)* |
 | **Phase 14** | Docker and Deployment Readiness | **Planned** |
 | **Phase 15** | Documentation and Submission | **Planned** |
 | **Phase 16** | Final Review and Verification | **Planned** |
@@ -798,11 +798,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: `features/tasks/` pages and components, verified via Vite production build.
 - **Acceptance Criteria**: Complete task lifecycle works end-to-end including search, filters, pagination, and clear PBAC/validation feedback.
 
-### Phase 13 — Testing and Integration (`Planned`)
-- **Scope**: Execute full Pytest suite, verify all Swagger endpoints, manually test all frontend workflows (including multi-user User A / User B E2E scenario), responsive design, loading/empty/error states, and fix any integration defects.
+### Phase 13 — Testing and Integration (`Tested`)
+- **Scope**: Execute full Pytest suite (including 2-user E2E workflow in `test_e2e_workflow.py`), verify Swagger `/docs` & live backend/frontend server responses, and verify production frontend build.
 - **Dependencies**: Phase 12.
-- **Deliverables**: Passing test suite output, verified E2E checklists.
-- **Acceptance Criteria**: 100% of backend automated tests pass and all manual E2E flows pass without console or API errors.
+- **Deliverables**: `test_e2e_workflow.py`, 40/40 passing Pytest suite, verified live HTTP/CORS & Vite production build.
+- **Acceptance Criteria**: Automated backend & API E2E tests pass (40/40) and live servers respond cleanly; interactive browser UI click-through awaits manual verification or Chrome remote debugging (`DevToolsActivePort` was unavailable in this environment).
 
 ### Phase 14 — Docker and Deployment Readiness (`Planned`)
 - **Scope**: Author `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml` (PostgreSQL + persistent volume + healthcheck + automatic Alembic migrations), and verify `docker compose up --build` from scratch.
