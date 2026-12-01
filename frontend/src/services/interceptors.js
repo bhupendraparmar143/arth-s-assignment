@@ -27,14 +27,31 @@ export function attachInterceptors(client) {
   client.interceptors.response.use(
     (response) => response.data,
     (error) => {
+      const status = error.response?.status ?? 0;
+      const requestUrl = error.config?.url ?? "";
+      const isAuthCredentialCall =
+        requestUrl.includes("/api/auth/login") ||
+        requestUrl.includes("/api/auth/register");
+
+      if (status === 401 && !isAuthCredentialCall) {
+        setStoredToken(null);
+        window.dispatchEvent(new CustomEvent("arth:unauthorized"));
+      }
+
+      const apiError = error.response?.data?.error;
+      const validationDetails = Array.isArray(apiError?.details)
+        ? apiError.details.map((d) => d.message).join("; ")
+        : null;
+
       const normalized = {
-        status: error.response?.status ?? 0,
-        code: error.response?.data?.error?.code ?? "NETWORK_ERROR",
+        status,
+        code: apiError?.code ?? "NETWORK_ERROR",
         message:
-          error.response?.data?.error?.message ??
-          error.message ??
+          validationDetails ||
+          apiError?.message ||
+          error.message ||
           "An unexpected error occurred",
-        details: error.response?.data?.error?.details ?? null,
+        details: apiError?.details ?? null,
       };
       return Promise.reject(normalized);
     }
