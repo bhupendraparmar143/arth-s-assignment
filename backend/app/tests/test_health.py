@@ -33,3 +33,20 @@ def test_openapi_docs_are_exposed() -> None:
     response = client.get("/openapi.json")
     assert response.status_code == 200
     assert "/api/health" in response.json()["paths"]
+
+
+def test_database_url_normalizes_postgres_schemes_to_psycopg() -> None:
+    from app.core.config import Settings
+
+    assert (
+        Settings(DATABASE_URL="postgres://u:p@host:5432/db").DATABASE_URL
+        == "postgresql+psycopg://u:p@host:5432/db"
+    )
+    assert (
+        Settings(DATABASE_URL="postgresql://u:p@host:5432/db").DATABASE_URL
+        == "postgresql+psycopg://u:p@host:5432/db"
+    )
+    assert (
+        Settings(DATABASE_URL="postgresql+psycopg://u:p@host:5432/db").DATABASE_URL
+        == "postgresql+psycopg://u:p@host:5432/db"
+    )
