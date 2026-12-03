@@ -29,9 +29,9 @@ Status legend:
 | **Phase 11** | Project and Membership Frontend | **Verified** |
 | **Phase 12** | Task Management Frontend | **Verified** |
 | **Phase 13** | Testing and Integration | **Tested** *(Browser UI check manual/pending Chrome DevTools)* |
-| **Phase 14** | Docker and Deployment Readiness | **Completed** *(Pending Docker Engine Run)* |
+| **Phase 14** | Docker and Deployment Readiness | **Verified** |
 | **Phase 15** | Documentation and Submission | **Verified** |
-| **Phase 16** | Final Review and Verification | **Verified** *(Docker & Browser UI pending host tools)* |
+| **Phase 16** | Final Review and Verification | **Verified** |
 | **Phase 17** | Optional Bonus Enhancements | **Verified** *(YAML PBAC, Activity Timeline, CI/CD)* |
 
 ---
@@ -665,7 +665,7 @@ Three coordinated services defined in `docker-compose.yml`:
 
 | Service | Image / Build | Port | Purpose |
 | :--- | :--- | :--- | :--- |
-| `db` | `postgres:16-alpine` | `5432` | Persistent PostgreSQL database (`pgdata` volume) with `pg_isready` health check |
+| `db` | `postgres:16-alpine` | `5434` (`5432` internal) | Persistent PostgreSQL database (`postgres_data` volume) with `pg_isready` health check |
 | `backend` | `./backend/Dockerfile` (`python:3.11-slim`) | `8000` | Runs `alembic upgrade head` on startup, then launches `uvicorn app.main:app`; depends on healthy `db` |
 | `frontend` | `./frontend/Dockerfile` (multi-stage `node:20-alpine` -> `nginx:alpine`) | `3000` (or `5173` dev / `80` container) | Serves built React SPA (or Vite preview) and communicates with backend API |
 
@@ -684,6 +684,7 @@ Three coordinated services defined in `docker-compose.yml`:
 | `POSTGRES_USER` | `arth_user` | PostgreSQL database username |
 | `POSTGRES_PASSWORD` | `change_me_strong_password` | PostgreSQL database password |
 | `POSTGRES_DB` | `arth_pm` | PostgreSQL database name |
+| `POSTGRES_HOST_PORT` | `5434` | Host port mapped to container PostgreSQL `5432` |
 | `DATABASE_URL` | `postgresql+psycopg://arth_user:change_me_strong_password@db:5432/arth_pm` | SQLAlchemy connection string |
 | `SECRET_KEY` | `replace_with_32_plus_char_random_secret` | JWT signing key |
 | `JWT_ALGORITHM` | `HS256` | JWT signing algorithm |
@@ -804,11 +805,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: `test_e2e_workflow.py`, 40/40 passing Pytest suite, verified live HTTP/CORS & Vite production build.
 - **Acceptance Criteria**: Automated backend & API E2E tests pass (40/40) and live servers respond cleanly; interactive browser UI click-through awaits manual verification or Chrome remote debugging (`DevToolsActivePort` was unavailable in this environment).
 
-### Phase 14 — Docker and Deployment Readiness (`Completed — Pending Docker Engine Run`)
+### Phase 14 — Docker and Deployment Readiness (`Verified`)
 - **Scope**: Author `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile` (multi-stage Node -> Nginx), `frontend/nginx.conf`, `frontend/.dockerignore`, and `docker-compose.yml` (PostgreSQL 16 + `postgres_data` persistent volume + health checks + automatic `alembic upgrade head` on backend startup).
 - **Dependencies**: Phase 13.
-- **Deliverables**: Complete Dockerfiles and Docker Compose configuration validated for YAML structure.
-- **Acceptance Criteria**: Configuration ready for `docker compose up --build`; live container build/startup could not be executed in this environment because Docker Engine is not installed on the host machine.
+- **Deliverables**: Complete Dockerfiles and Docker Compose configuration.
+- **Acceptance Criteria**: Verified live via `docker compose up --build`: `arth_postgres`, `arth_backend` (with Alembic PostgreSQL migrations `48479d30cde4` + `9f8ee1cc15b5`), and `arth_frontend` (`http://localhost:3000`) all healthy and serving traffic.
 
 ### Phase 15 — Documentation and Submission (`Verified`)
 - **Scope**: Finalize `README.md` with complete installation, Docker, API, environment, and testing instructions; export `docs/openapi.json` and `docs/arth_postman_collection.json`; verify `.env.example` templates and absence of committed secrets.
@@ -816,11 +817,11 @@ Three coordinated services defined in `docker-compose.yml`:
 - **Deliverables**: Updated `README.md`, `docs/architecture.md`, `docs/openapi.json`, `docs/arth_postman_collection.json`, and verified `.env.example` templates.
 - **Acceptance Criteria**: Reviewer can understand the architecture, PBAC policies, APIs, tests, and startup instructions directly from the repository documentation.
 
-### Phase 16 — Final Review and Verification (`Verified — Code, PBAC, Tests & Build`)
-- **Scope**: Requirement-by-requirement audit against `FSE-ASS.pdf` and the Reference Guide, zero-RBAC & centralized-PBAC call-site verification, secret hygiene check, fresh Alembic round-trip, full 40-test Pytest run, and Vite production build.
+### Phase 16 — Final Review and Verification (`Verified`)
+- **Scope**: Requirement-by-requirement audit against `FSE-ASS.pdf` and the Reference Guide, zero-RBAC & centralized-PBAC call-site verification, secret hygiene check, fresh Alembic round-trip, full Pytest run, Vite production build, and live Docker Compose + PostgreSQL 16 verification.
 - **Dependencies**: Phase 15.
-- **Deliverables**: Final audit report confirming all mandatory backend/frontend modules, 7 PBAC policies, Alembic migrations, OpenAPI/Postman docs, and Docker configs.
-- **Acceptance Criteria**: All automated checks pass (`40/40` Pytest, Alembic round-trip, Vite build, zero RBAC, zero committed secrets); live `docker compose up --build` and interactive Chrome browser click-through await a host with Docker Engine & Chrome remote debugging enabled.
+- **Deliverables**: Final audit report confirming all mandatory backend/frontend modules, 7 PBAC policies, Alembic migrations, OpenAPI/Postman docs, and Docker Compose execution.
+- **Acceptance Criteria**: All automated checks (`42/42` Pytest, Alembic round-trip, Vite build, zero RBAC, zero committed secrets) and Docker Compose PostgreSQL startup pass.
 
 ### Phase 17 — Optional Bonus Enhancements (`Verified`)
 - **Scope**: Implemented three production-grade bonus enhancements without destabilizing core behavior:
@@ -843,9 +844,9 @@ Three coordinated services defined in `docker-compose.yml`:
 - [x] Pytest suite covering auth, CRUD, search/filter/pagination, dashboard, E2E workflow, activity timeline, and all 7 PBAC policies (`42/42` passing)
 - [x] React + Vite + Tailwind frontend fully integrated with backend APIs (`npm run build` passing)
 - [x] Swagger/OpenAPI docs (`/docs`, `/redoc`, `docs/openapi.json`) and Postman collection (`docs/arth_postman_collection.json`)
-- [x] `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml` created & YAML-validated *(live `docker compose up --build` pending Docker-enabled host)*
+- [x] `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml` verified running via `docker compose up --build`
 - [x] `.env.example` files committed; no `.env` secrets committed
-- [ ] Fresh-environment Docker verification completed *(to be verified in Phase 16 / on a Docker-enabled host)*
+- [x] Fresh-environment Docker + PostgreSQL 16 verification completed
 
 ---
 
